@@ -1,0 +1,25 @@
+{
+  "name": "tdd-testes",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xberlex/tdd-testes.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/xberlex/tdd-testes/issues"
+  },
+  "homepage": "https://github.com/xberlex/tdd-testes#readme",
+  "devDependencies": {
+    "@vitest/ui": "^4.1.4",
+    "vitest": "^4.1.4"
+  }
+}
