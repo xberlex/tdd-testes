@@ -1,10 +1,12 @@
 // ============================================================
 // taskManager.js — Regras de negócio do gerenciador de tarefas
 // ============================================================
+// Todas as funções são PURAS:
+//   - mesma entrada → mesma saída
+//   - sem efeitos colaterais
+//   - sem dependência de DOM, banco de dados ou APIs externas
+// ============================================================
 
-// ------------------------------------------------------------
-// Validação
-// ------------------------------------------------------------
 let _nextId = 1;
 
 /**
@@ -13,6 +15,10 @@ let _nextId = 1;
 export function resetId() {
   _nextId = 1;
 }
+
+// ------------------------------------------------------------
+// Validação
+// ------------------------------------------------------------
 
 export function validateTitle(title) {
   if (typeof title !== 'string') {
@@ -27,37 +33,22 @@ export function validateTitle(title) {
 // Criação
 // ------------------------------------------------------------
 
-export function createTask(title, priority = 'medium') {
-  if (!validateTitle(title)) {
-    throw new Error('Título inválido');
-  }
-
-  if (!validatePriority(priority)) {
-    throw new Error('Prioridade inválida');
-  }
-
+export function createTask(title) {
   return {
     id: _nextId++,
     title: title.trim(),
     completed: false,
-    priority,
   };
 }
 
-// ------------------------------------------------------------
-// Adição com validação
-// ------------------------------------------------------------
-
-export function addTask(tasks, title, priority) {
+export function addTask(tasks, title) {
   if (!validateTitle(title)) {
-    throw new Error('Título inválido: deve ser uma string com pelo menos 3 caracteres.');
+    throw new Error(
+      'Título inválido: deve ser uma string com pelo menos 3 caracteres.'
+    );
   }
 
-  if (isDuplicate(tasks, title)) {
-    throw new Error('Tarefa duplicada');
-  }
-
-  const newTask = createTask(title, priority);
+  const newTask = createTask(title);
   return [...tasks, newTask];
 }
 
@@ -110,45 +101,4 @@ export function countCompleted(tasks) {
 
 export function countPending(tasks) {
   return tasks.filter((task) => task.completed === false).length;
-}
-
-// ------------------------------------------------------------
-// Validação de prioridade
-// ------------------------------------------------------------
-
-export function validatePriority(priority) {
-  return ['low', 'medium', 'high'].includes(priority);
-}
-
-// ------------------------------------------------------------
-// validação de filtro
-// ------------------------------------------------------------
-
-export function filterByPriority(tasks, priority) {
-  return tasks.filter(task => task.priority === priority);
-}
-
-// ------------------------------------------------------------
-// Impedir tarefas duplicadas
-// ------------------------------------------------------------
-
-export function isDuplicate(tasks, title) {
-  if (typeof title !== 'string') return false;
-
-  const normalized = title.trim().toLowerCase();
-
-  return tasks.some(
-    task => task.title.trim().toLowerCase() === normalized
-  );
-}
-
-// ------------------------------------------------------------
-// Ordenação de tarefas
-// ------------------------------------------------------------
-
-export function sortTasks(tasks) {
-  const pending = tasks.filter(task => task.completed === false);
-  const completed = tasks.filter(task => task.completed === true);
-
-  return [...pending, ...completed];
 }
