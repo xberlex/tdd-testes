@@ -119,3 +119,11 @@ export function countPending(tasks) {
 export function validatePriority(priority) {
   return ['low', 'medium', 'high'].includes(priority);
 }
+
+// ------------------------------------------------------------
+// validação de filtro
+// ------------------------------------------------------------
+
+export function filterByPriority(tasks, priority) {
+  return tasks.filter(task => task.priority === priority);
+}
