@@ -141,3 +141,14 @@ export function isDuplicate(tasks, title) {
     task => task.title.trim().toLowerCase() === normalized
   );
 }
+
+// ------------------------------------------------------------
+// Ordenação de tarefas
+// ------------------------------------------------------------
+
+export function sortTasks(tasks) {
+  const pending = tasks.filter(task => task.completed === false);
+  const completed = tasks.filter(task => task.completed === true);
+
+  return [...pending, ...completed];
+}
