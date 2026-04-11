@@ -419,3 +419,62 @@ describe('duplicates', () => {
     expect(() => addTask(tasks, 'Estudar')).toThrow('Tarefa duplicada');
   });
 });
+
+// ============================================================
+// 10. sortTasks
+// ============================================================
+describe('sortTasks', () => {
+  let tasks;
+
+  beforeEach(() => {
+    resetId();
+
+    tasks = addTask([], 'Tarefa 1'); // pending
+    tasks = addTask(tasks, 'Tarefa 2'); // pending
+    tasks = addTask(tasks, 'Tarefa 3'); // pending
+
+    // marcar algumas como concluídas
+    tasks = tasks.map(t =>
+      t.id === 2 ? toggleTask(t) : t
+    );
+  });
+
+  it('deve colocar pendentes antes de concluídas', () => {
+    const result = sortTasks(tasks);
+
+    expect(result[0].completed).toBe(false);
+    expect(result[1].completed).toBe(false);
+    expect(result[2].completed).toBe(true);
+  });
+
+  it('deve manter ordem em lista só com pendentes', () => {
+    resetId();
+let onlyPending = addTask([], 'Tarefa A');
+onlyPending = addTask(onlyPending, 'Tarefa B');
+
+    const result = sortTasks(onlyPending);
+
+    expect(result[0].title).toBe('Tarefa A');
+    expect(result[1].title).toBe('Tarefa B');
+  });
+
+  it('deve manter ordem em lista só com concluídas', () => {
+    let onlyCompleted = tasks.map(t => ({ ...t, completed: true }));
+
+    const result = sortTasks(onlyCompleted);
+
+    expect(result[0].id).toBe(1);
+    expect(result[1].id).toBe(2);
+    expect(result[2].id).toBe(3);
+  });
+
+  it('deve retornar array vazio para lista vazia', () => {
+    expect(sortTasks([])).toHaveLength(0);
+  });
+
+  it('deve retornar um NOVO array (imutabilidade)', () => {
+    const result = sortTasks(tasks);
+
+    expect(result).not.toBe(tasks);
+  });
+});
