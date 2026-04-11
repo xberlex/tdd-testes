@@ -127,3 +127,17 @@ export function validatePriority(priority) {
 export function filterByPriority(tasks, priority) {
   return tasks.filter(task => task.priority === priority);
 }
+
+// ------------------------------------------------------------
+// Impedir tarefas duplicadas
+// ------------------------------------------------------------
+
+export function isDuplicate(tasks, title) {
+  if (typeof title !== 'string') return false;
+
+  const normalized = title.trim().toLowerCase();
+
+  return tasks.some(
+    task => task.title.trim().toLowerCase() === normalized
+  );
+}
