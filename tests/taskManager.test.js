@@ -392,3 +392,30 @@ describe('priority', () => {
     result.forEach(t => expect(t.priority).toBe('high'));
   });
 });
+
+// ============================================================
+// 9. Duplicates
+// ============================================================
+describe('duplicates', () => {
+  it("isDuplicate deve retornar true para título igual", () => {
+    const tasks = [{ title: 'Estudar' }];
+    expect(isDuplicate(tasks, 'Estudar')).toBe(true);
+  });
+
+  it("deve ser case-insensitive", () => {
+    const tasks = [{ title: 'Estudar' }];
+    expect(isDuplicate(tasks, 'estudar')).toBe(true);
+  });
+
+  it("deve retornar false para título diferente", () => {
+    const tasks = [{ title: 'Estudar' }];
+    expect(isDuplicate(tasks, 'Trabalhar')).toBe(false);
+  });
+
+  it("addTask deve lançar erro para tarefa duplicada", () => {
+    let tasks = [];
+    tasks = addTask(tasks, 'Estudar');
+
+    expect(() => addTask(tasks, 'Estudar')).toThrow('Tarefa duplicada');
+  });
+});
