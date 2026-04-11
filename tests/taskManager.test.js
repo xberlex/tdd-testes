@@ -10,7 +10,13 @@ import {
   countCompleted,
   countPending,
   resetId,
+  validatePriority,
+  filterByPriority,
+  isDuplicate,
+  sortTasks,
+  searchTasks,
 } from '../src/taskManager.js';
+
 
 // ============================================================
 // 1. validateTitle
@@ -343,5 +349,46 @@ describe('filterTasks', () => {
     const result = filterTasks(tasks, 'all');
 
     expect(result).not.toBe(tasks);
+  });
+});
+
+// ============================================================
+// 8. Priority
+// ============================================================
+describe('priority', () => {
+  beforeEach(() => {
+    resetId();
+  });
+
+  it("createTask deve aceitar prioridade 'high'", () => {
+    const task = createTask('Tarefa importante', 'high');
+    expect(task.priority).toBe('high');
+  });
+
+  it("createTask deve usar 'medium' como padrão", () => {
+    const task = createTask('Tarefa normal');
+    expect(task.priority).toBe('medium');
+  });
+
+  it('validatePriority deve retornar true para valores válidos', () => {
+    expect(validatePriority('low')).toBe(true);
+    expect(validatePriority('medium')).toBe(true);
+    expect(validatePriority('high')).toBe(true);
+  });
+
+  it('validatePriority deve retornar false para inválidos', () => {
+    expect(validatePriority('urgente')).toBe(false);
+  });
+
+  it('filterByPriority deve retornar apenas tarefas com prioridade específica', () => {
+    let tasks = [];
+    tasks = addTask(tasks, 'Tarefa 1', 'low');
+    tasks = addTask(tasks, 'Tarefa 2', 'high');
+    tasks = addTask(tasks, 'Tarefa 3', 'high');
+
+    const result = filterByPriority(tasks, 'high');
+
+    expect(result).toHaveLength(2);
+    result.forEach(t => expect(t.priority).toBe('high'));
   });
 });
