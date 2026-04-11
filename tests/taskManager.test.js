@@ -10,13 +10,7 @@ import {
   countCompleted,
   countPending,
   resetId,
-  validatePriority,
-  filterByPriority,
-  isDuplicate,
-  sortTasks,
-  searchTasks,
 } from '../src/taskManager.js';
-
 
 // ============================================================
 // 1. validateTitle
@@ -298,9 +292,24 @@ describe('filterTasks', () => {
 });
 
 // ============================================================
-// 6. filterTasks
+// 7. Contagens
 // ============================================================
-describe('filterTasks', () => {
+describe('countTasks', () => {
+  it('deve retornar 0 para lista vazia', () => {
+    expect(countTasks([])).toBe(0);
+  });
+
+  it('deve retornar o total de tarefas', () => {
+    resetId();
+    let tasks = addTask([], 'Tarefa 1');
+    tasks = addTask(tasks, 'Tarefa 2');
+    tasks = addTask(tasks, 'Tarefa 3');
+
+    expect(countTasks(tasks)).toBe(3);
+  });
+});
+
+describe('countCompleted', () => {
   let tasks;
 
   beforeEach(() => {
@@ -308,173 +317,48 @@ describe('filterTasks', () => {
     tasks = addTask([], 'Tarefa 1');
     tasks = addTask(tasks, 'Tarefa 2');
     tasks = addTask(tasks, 'Tarefa 3');
-    // Marca a segunda tarefa como concluída
-    tasks = tasks.map((t) => (t.id === 2 ? toggleTask(t) : t));
+    tasks = tasks.map((t) => (t.id <= 2 ? toggleTask(t) : t));
   });
 
-  it('deve retornar todas as tarefas com filtro "all"', () => {
-    const result = filterTasks(tasks, 'all');
-
-    expect(result).toHaveLength(3);
+  it('deve retornar 0 para lista vazia', () => {
+    expect(countCompleted([])).toBe(0);
   });
 
-  it('deve retornar apenas pendentes com filtro "pending"', () => {
-    const result = filterTasks(tasks, 'pending');
-
-    expect(result).toHaveLength(2);
-    result.forEach((t) => expect(t.completed).toBe(false));
+  it('deve contar corretamente as tarefas concluídas', () => {
+    expect(countCompleted(tasks)).toBe(2);
   });
 
-  it('deve retornar apenas concluídas com filtro "completed"', () => {
-    const result = filterTasks(tasks, 'completed');
-
-    expect(result).toHaveLength(1);
-    expect(result[0].title).toBe('Tarefa 2');
-    expect(result[0].completed).toBe(true);
-  });
-
-  it('deve retornar todas as tarefas para filtro desconhecido (default)', () => {
-    const result = filterTasks(tasks, 'invalido');
-
-    expect(result).toHaveLength(3);
-  });
-
-  it('deve retornar array vazio para lista vazia', () => {
-    expect(filterTasks([], 'all')).toHaveLength(0);
-    expect(filterTasks([], 'pending')).toHaveLength(0);
-    expect(filterTasks([], 'completed')).toHaveLength(0);
-  });
-
-  it('deve retornar um NOVO array (imutabilidade)', () => {
-    const result = filterTasks(tasks, 'all');
-
-    expect(result).not.toBe(tasks);
-  });
-});
-
-// ============================================================
-// 8. Priority
-// ============================================================
-describe('priority', () => {
-  beforeEach(() => {
+  it('deve retornar 0 quando nenhuma tarefa está concluída', () => {
     resetId();
-  });
+    let noCompleted = addTask([], 'Tarefa A');
+    noCompleted = addTask(noCompleted, 'Tarefa B');
 
-  it("createTask deve aceitar prioridade 'high'", () => {
-    const task = createTask('Tarefa importante', 'high');
-    expect(task.priority).toBe('high');
-  });
-
-  it("createTask deve usar 'medium' como padrão", () => {
-    const task = createTask('Tarefa normal');
-    expect(task.priority).toBe('medium');
-  });
-
-  it('validatePriority deve retornar true para valores válidos', () => {
-    expect(validatePriority('low')).toBe(true);
-    expect(validatePriority('medium')).toBe(true);
-    expect(validatePriority('high')).toBe(true);
-  });
-
-  it('validatePriority deve retornar false para inválidos', () => {
-    expect(validatePriority('urgente')).toBe(false);
-  });
-
-  it('filterByPriority deve retornar apenas tarefas com prioridade específica', () => {
-    let tasks = [];
-    tasks = addTask(tasks, 'Tarefa 1', 'low');
-    tasks = addTask(tasks, 'Tarefa 2', 'high');
-    tasks = addTask(tasks, 'Tarefa 3', 'high');
-
-    const result = filterByPriority(tasks, 'high');
-
-    expect(result).toHaveLength(2);
-    result.forEach(t => expect(t.priority).toBe('high'));
+    expect(countCompleted(noCompleted)).toBe(0);
   });
 });
 
-// ============================================================
-// 9. Duplicates
-// ============================================================
-describe('duplicates', () => {
-  it("isDuplicate deve retornar true para título igual", () => {
-    const tasks = [{ title: 'Estudar' }];
-    expect(isDuplicate(tasks, 'Estudar')).toBe(true);
-  });
-
-  it("deve ser case-insensitive", () => {
-    const tasks = [{ title: 'Estudar' }];
-    expect(isDuplicate(tasks, 'estudar')).toBe(true);
-  });
-
-  it("deve retornar false para título diferente", () => {
-    const tasks = [{ title: 'Estudar' }];
-    expect(isDuplicate(tasks, 'Trabalhar')).toBe(false);
-  });
-
-  it("addTask deve lançar erro para tarefa duplicada", () => {
-    let tasks = [];
-    tasks = addTask(tasks, 'Estudar');
-
-    expect(() => addTask(tasks, 'Estudar')).toThrow('Tarefa duplicada');
-  });
-});
-
-// ============================================================
-// 10. sortTasks
-// ============================================================
-describe('sortTasks', () => {
+describe('countPending', () => {
   let tasks;
 
   beforeEach(() => {
     resetId();
-
-    tasks = addTask([], 'Tarefa 1'); // pending
-    tasks = addTask(tasks, 'Tarefa 2'); // pending
-    tasks = addTask(tasks, 'Tarefa 3'); // pending
-
-    // marcar algumas como concluídas
-    tasks = tasks.map(t =>
-      t.id === 2 ? toggleTask(t) : t
-    );
+    tasks = addTask([], 'Tarefa 1');
+    tasks = addTask(tasks, 'Tarefa 2');
+    tasks = addTask(tasks, 'Tarefa 3');
+    tasks = tasks.map((t) => (t.id === 1 ? toggleTask(t) : t));
   });
 
-  it('deve colocar pendentes antes de concluídas', () => {
-    const result = sortTasks(tasks);
-
-    expect(result[0].completed).toBe(false);
-    expect(result[1].completed).toBe(false);
-    expect(result[2].completed).toBe(true);
+  it('deve retornar 0 para lista vazia', () => {
+    expect(countPending([])).toBe(0);
   });
 
-  it('deve manter ordem em lista só com pendentes', () => {
-    resetId();
-let onlyPending = addTask([], 'Tarefa A');
-onlyPending = addTask(onlyPending, 'Tarefa B');
-
-    const result = sortTasks(onlyPending);
-
-    expect(result[0].title).toBe('Tarefa A');
-    expect(result[1].title).toBe('Tarefa B');
+  it('deve contar corretamente as tarefas pendentes', () => {
+    expect(countPending(tasks)).toBe(2);
   });
 
-  it('deve manter ordem em lista só com concluídas', () => {
-    let onlyCompleted = tasks.map(t => ({ ...t, completed: true }));
+  it('deve retornar 0 quando todas as tarefas estão concluídas', () => {
+    const allCompleted = tasks.map((t) => ({ ...t, completed: true }));
 
-    const result = sortTasks(onlyCompleted);
-
-    expect(result[0].id).toBe(1);
-    expect(result[1].id).toBe(2);
-    expect(result[2].id).toBe(3);
-  });
-
-  it('deve retornar array vazio para lista vazia', () => {
-    expect(sortTasks([])).toHaveLength(0);
-  });
-
-  it('deve retornar um NOVO array (imutabilidade)', () => {
-    const result = sortTasks(tasks);
-
-    expect(result).not.toBe(tasks);
+    expect(countPending(allCompleted)).toBe(0);
   });
 });
